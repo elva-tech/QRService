@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ELVA QR Generator</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --text: #1e1f24;
+        --muted: #6c7280;
+        --primary: #1f3a5f;
+        --accent: #2f5da8;
+        --primary-dark: #17304f;
+        --accent-dark: #244a86;
+        --danger: #b42318;
+        --border: #e8eaf2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Arial, Helvetica, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+
+      .card {
+        width: min(100%, 520px);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px 24px 24px;
+        box-shadow: 0 12px 35px rgba(24, 46, 76, 0.11);
+      }
+
+      .brand {
+        display: grid;
+        justify-items: center;
+        padding-top: 20px;
+        margin-bottom: 4px;
+      }
+
+      .brand-badge {
+        background: #fff;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(24, 46, 76, 0.1);
+        line-height: 0;
+        transition: transform 0.2s ease;
+      }
+
+      .brand-badge:hover {
+        transform: scale(1.03);
+      }
+
+      .brand img {
+        height: clamp(60px, 10vw, 90px);
+        width: auto;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.4rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .subtitle {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-align: center;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.96rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(47, 93, 168, 0.18);
+      }
+
+      .actions {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: white;
+      }
+
+      .primary:hover {
+        background: linear-gradient(135deg, var(--primary-dark), var(--accent-dark));
+      }
+
+      .secondary {
+        background: #fff;
+        color: var(--primary);
+        border: 1px solid var(--primary);
+      }
+
+      .secondary:hover {
+        background: rgba(31, 58, 95, 0.06);
+      }
+
+      .copy-btn {
+        background: rgba(47, 93, 168, 0.08);
+        color: var(--accent);
+        border: 1px solid rgba(47, 93, 168, 0.28);
+      }
+
+      .copy-btn:hover {
+        background: rgba(47, 93, 168, 0.15);
+      }
+
+      .secondary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .message {
+        min-height: 24px;
+        margin-top: 12px;
+        font-size: 0.92rem;
+      }
+
+      .message.error {
+        color: var(--danger);
+      }
+
+      .message.success {
+        color: #067647;
+      }
+
+      .result {
+        margin-top: 12px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fafbff;
+        display: none;
+      }
+
+      .result p {
+        margin: 0 0 8px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        word-break: break-all;
+      }
+
+      .result a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .result a:hover {
+        text-decoration: underline;
+      }
+
+      .preview {
+        margin-top: 18px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        min-height: 230px;
+        display: grid;
+        place-items: center;
+        padding: 14px;
+        background: #fff;
+        box-shadow: 0 10px 26px rgba(18, 40, 69, 0.08);
+      }
+
+      .preview img {
+        max-width: 100%;
+        width: min(280px, 100%);
+        height: auto;
+        display: none;
+      }
+
+      .placeholder {
+        color: var(--muted);
+        font-size: 0.92rem;
+        text-align: center;
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          padding: 18px;
+        }
+
+        .brand {
+          padding-top: 14px;
+        }
+
+        .brand-badge {
+          padding: 10px;
+        }
+
+        .brand img {
+          height: 60px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <div class="brand-badge">
+          <img src="/assets/ELVA_LOGO.png" alt="ELVA Logo" />
+        </div>
+      </div>
+      <h1>ELVA QR Generator</h1>
+      <p class="subtitle">Generate and download branded QR codes instantly.</p>
+
+      <label for="targetUrl">Target URL</label>
+      <input id="targetUrl" type="url" placeholder="https://example.com" />
+
+      <div class="actions">
+        <button class="primary" id="generateBtn" type="button">Generate QR</button>
+        <button class="secondary" id="downloadBtn" type="button" disabled>
+          Download QR
+        </button>
+      </div>
+
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <section id="result" class="result">
+        <p>
+          Redirect URL:
+          <a id="redirectUrlLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </p>
+        <button class="copy-btn" id="copyBtn" type="button">Copy Link</button>
+      </section>
+
+      <section class="preview">
+        <p id="placeholder" class="placeholder">
+          QR preview appears here after generation.
+        </p>
+        <img id="qrImage" alt="Generated QR Code" />
+      </section>
+    </main>
+
+    <script>
+      const API_BASE = window.location.origin;
+      const API_URL = `${API_BASE}/create`;
+      const targetUrlInput = document.getElementById('targetUrl');
+      const generateBtn = document.getElementById('generateBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const message = document.getElementById('message');
+      const qrImage = document.getElementById('qrImage');
+      const placeholder = document.getElementById('placeholder');
+      const result = document.getElementById('result');
+      const redirectUrlLink = document.getElementById('redirectUrlLink');
+      const defaultGenerateText = generateBtn.textContent;
+
+      function setMessage(text, type) {
+        message.textContent = text || '';
+        message.className = 'message' + (type ? ' ' + type : '');
+      }
+
+      function isValidHttpUrl(value) {
+        if (typeof value !== 'string' || !value.trim()) {
+          return false;
+        }
+        try {
+          const parsed = new URL(value.trim());
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function setLoadingState(isLoading) {
+        generateBtn.disabled = isLoading;
+        generateBtn.textContent = isLoading ? 'Generating...' : defaultGenerateText;
+      }
+
+      async function generateQR() {
+        const targetUrl = targetUrlInput.value.trim();
+        if (!isValidHttpUrl(targetUrl)) {
+          setMessage('Please enter a valid http(s) URL.', 'error');
+          return;
+        }
+
+        setLoadingState(true);
+        setMessage('Generating...', '');
+
+        try {
+          const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ targetUrl })
+          });
+
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.qrImage) {
+            throw new Error(data.error || 'Failed to generate QR code.');
+          }
+
+          qrImage.src = data.qrImage;
+          qrImage.style.display = 'block';
+          placeholder.style.display = 'none';
+          downloadBtn.disabled = false;
+          redirectUrlLink.href = data.redirectUrl || '#';
+          redirectUrlLink.textContent = data.redirectUrl || 'N/A';
+          result.style.display = data.redirectUrl ? 'block' : 'none';
+          setMessage('QR generated successfully. You can now copy or download it.', 'success');
+        } catch (err) {
+          setMessage(err.message || 'API request failed.', 'error');
+        } finally {
+          setLoadingState(false);
+        }
+      }
+
+      async function downloadQR() {
+        if (!qrImage.src) {
+          setMessage('Generate a QR code before downloading.', 'error');
+          return;
+        }
+
+        try {
+          const image = new Image();
+          image.crossOrigin = 'anonymous';
+          image.src = qrImage.src;
+
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = reject;
+          });
+
+          const canvas = document.createElement('canvas');
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0);
+
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              setMessage('Unable to export QR image.', 'error');
+              return;
+            }
+            const objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = objectUrl;
+            link.download = 'elva-qr.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(objectUrl);
+          }, 'image/png');
+        } catch (_err) {
+          setMessage('Failed to prepare image download.', 'error');
+        }
+      }
+
+      async function copyToClipboard() {
+        const url = redirectUrlLink.textContent.trim();
+        if (!url || url === 'N/A') {
+          setMessage('No redirect URL to copy yet.', 'error');
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(url);
+          setMessage('Redirect URL copied to clipboard.', 'success');
+        } catch (_err) {
+          setMessage('Copy failed. Please copy the link manually.', 'error');
+        }
+      }
+
+      generateBtn.addEventListener('click', generateQR);
+      downloadBtn.addEventListener('click', downloadQR);
+      copyBtn.addEventListener('click', copyToClipboard);
+      targetUrlInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          generateQR();
+        }
+      });
+    </script>
+  </body>
+</html>
